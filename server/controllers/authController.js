@@ -1,6 +1,5 @@
-﻿import jwt from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
-import { AdminActivity } from '../models/AdminActivity.js';
 import { ROLES } from '../config/constants.js';
 import { sendSuccess, sendError } from '../utils/apiResponse.js';
 
@@ -31,6 +30,7 @@ export const registerCustomer = async (req, res, next) => {
       return sendError(res, 'An account with this email already exists.', 400);
     }
 
+    // Client accounts are created unverified by default. Admin must approve them!
     const user = await User.create({
       name,
       email: email.toLowerCase(),
@@ -39,21 +39,19 @@ export const registerCustomer = async (req, res, next) => {
       role: ROLES.CUSTOMER,
       permissions: [],
       isActive: true,
-      lastLogin: new Date()
+      isVerified: false
     });
 
-    const token = generateTokenAndSetCookie(res, user);
-
-    return sendSuccess(res, 'Registration successful', {
+    return sendSuccess(res, 'Registration submitted! Your account is pending administrator verification before you can access the platform.', {
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
         phone: user.phone,
         role: user.role,
-        permissions: user.permissions
+        isVerified: false
       },
-      token
+      pendingVerification: true
     }, 201);
   } catch (error) {
     next(error);
@@ -63,8 +61,22 @@ export const registerCustomer = async (req, res, next) => {
 export const loginUser = async (req, res, next) => {
   try {
     const { email, password, expectedRole } = req.body;
+    const identifier = (email || '').trim().toLowerCase();
+    const digitsOnly = identifier.replace(/[^0-9]/g, '');
 
-    const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
+    const user = await User.findOne({
+      $or: [
+        { email: identifier },
+        ...(digitsOnly.length >= 10
+          ? [
+              { phone: digitsOnly },
+              { phone: `+91${digitsOnly.slice(-10)}` },
+              { phone: digitsOnly.slice(-10) }
+            ]
+          : [])
+      ]
+    }).select('+password');
+
     if (!user) {
       return sendError(res, 'Invalid email or password', 401);
     }
@@ -79,13 +91,22 @@ export const loginUser = async (req, res, next) => {
     }
 
     // Role boundary guard
-    if (expectedRole && expectedRole !== user.role) {
-      if (expectedRole === ROLES.OWNER && user.role !== ROLES.OWNER) {
-        return sendError(res, 'Access denied: You are not authorized as Owner', 403);
+    if (expectedRole) {
+      if (expectedRole === 'admin' && user.role !== ROLES.OWNER && user.role !== ROLES.ADMIN) {
+        return sendError(res, 'Access denied: You are not authorized as an Administrator', 403);
       }
-      if (expectedRole === ROLES.ADMIN && user.role !== ROLES.ADMIN && user.role !== ROLES.OWNER) {
-        return sendError(res, 'Access denied: You are not authorized as Staff/Admin', 403);
+      if (expectedRole === 'customer' && user.role !== ROLES.CUSTOMER) {
+        return sendError(res, 'Please use the Administrator login portal', 403);
       }
+    }
+
+    // CLIENT VERIFICATION CHECK: Admin must have approved the client
+    if (user.role === ROLES.CUSTOMER && !user.isVerified) {
+      return sendError(
+        res,
+        'Your account is currently pending verification by the Administrator. Access is restricted until an admin verifies your profile. Please contact support on WhatsApp for quick approval.',
+        403
+      );
     }
 
     user.lastLogin = new Date();
@@ -100,6 +121,7 @@ export const loginUser = async (req, res, next) => {
         email: user.email,
         phone: user.phone,
         role: user.role,
+        isVerified: user.isVerified,
         permissions: user.permissions
       },
       token
@@ -125,7 +147,37 @@ export const getMe = async (req, res) => {
       email: req.user.email,
       phone: req.user.phone,
       role: req.user.role,
+      isVerified: req.user.isVerified,
       permissions: req.user.permissions
     }
   });
+};
+
+export const updateProfile = async (req, res, next) => {
+  try {
+    const { name, phone } = req.body;
+    const update = {};
+    if (name) update.name = name.trim();
+    if (phone) update.phone = phone.trim();
+
+    const updatedUser = await User.findByIdAndUpdate(
+      req.user._id,
+      update,
+      { new: true, runValidators: true }
+    );
+
+    return sendSuccess(res, 'Profile updated successfully', {
+      user: {
+        id: updatedUser._id,
+        name: updatedUser.name,
+        email: updatedUser.email,
+        phone: updatedUser.phone,
+        role: updatedUser.role,
+        isVerified: updatedUser.isVerified,
+        permissions: updatedUser.permissions
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
 };

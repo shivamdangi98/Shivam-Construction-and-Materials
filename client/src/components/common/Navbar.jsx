@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   Building2, 
@@ -36,8 +36,7 @@ export default function Navbar() {
   };
 
   const getDashboardLink = () => {
-    if (isOwner()) return '/owner/dashboard';
-    if (isAdmin()) return '/admin/dashboard';
+    if (isAdmin()) return '/owner/dashboard';
     return '/customer/dashboard';
   };
 
@@ -70,9 +69,13 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
         {/* Brand Logo & Name */}
         <Link to="/" className="flex items-center gap-3 shrink-0 group">
-          <div className="w-10 h-10 rounded-lg bg-navy-900 flex items-center justify-center text-construction-500 shadow-md group-hover:bg-construction-600 group-hover:text-white transition">
-            <Building2 className="w-6 h-6" />
-          </div>
+          < div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center shadow-md overflow-hidden group-hover:shadow-lg transition">
+      <img
+        src="/shivam-construction-material-logo.svg"
+        alt="Shivam Construction and Material"
+        className="w-full h-full object-contain"
+      />
+    </div>
           <div>
             <div className="font-extrabold text-lg sm:text-xl text-navy-900 tracking-tight leading-tight">
               {settings.businessName}
@@ -113,6 +116,12 @@ export default function Navbar() {
             Categories
           </Link>
 
+          {/* Track Order */}
+          <Link to="/track-order" className="text-sm font-semibold text-slate-700 hover:text-construction-600 transition flex items-center gap-1.5">
+            <Truck className="w-4 h-4 text-construction-500" />
+            <span>Track Order</span>
+          </Link>
+
           {/* Request Quote Button */}
           <Link
             to="/enquiry"
@@ -132,7 +141,7 @@ export default function Navbar() {
             )}
           </Link>
 
-          {/* User Account Dropdown */}
+          {/* Admin Portal / Sign In */}
           <div className="relative">
             {isAuthenticated ? (
               <div className="relative">
@@ -158,24 +167,13 @@ export default function Navbar() {
                     </div>
 
                     <Link
-                      to={getDashboardLink()}
+                      to="/owner/dashboard"
                       onClick={() => setProfileDropdownOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-navy-900"
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-navy-900 font-bold"
                     >
                       <ShieldCheck className="w-4 h-4 text-construction-500" />
-                      <span>{isOwner() ? 'Owner Dashboard' : isAdmin() ? 'Staff Portal' : 'My Account'}</span>
+                      <span>Admin Portal</span>
                     </Link>
-
-                    {user.role === 'customer' && (
-                      <Link
-                        to="/customer/orders"
-                        onClick={() => setProfileDropdownOpen(false)}
-                        className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                      >
-                        <ShoppingCart className="w-4 h-4 text-slate-400" />
-                        <span>My Orders</span>
-                      </Link>
-                    )}
 
                     <button
                       onClick={() => {
@@ -183,7 +181,7 @@ export default function Navbar() {
                         logout();
                         navigate('/');
                       }}
-                      className="w-full text-left flex items-center gap-2 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50"
+                      className="w-full text-left flex items-center gap-2 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 font-medium"
                     >
                       <LogOut className="w-4 h-4" />
                       <span>Sign Out</span>
@@ -193,11 +191,12 @@ export default function Navbar() {
               </div>
             ) : (
               <Link
-                to="/login"
-                className="flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-navy-900 border border-slate-300 rounded-lg hover:border-navy-900 transition"
+                to="/admin/login"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-navy-950 hover:text-white rounded-lg transition"
+                title="Business Owner / Admin Sign In"
               >
-                <User className="w-4 h-4 text-slate-600" />
-                <span>Sign In</span>
+                <ShieldCheck className="w-3.5 h-3.5 text-construction-500" />
+                <span>Admin Login</span>
               </Link>
             )}
           </div>
@@ -258,18 +257,19 @@ export default function Navbar() {
               Categories
             </Link>
             <Link
+              to="/track-order"
+              onClick={() => setMobileMenuOpen(false)}
+              className="p-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 flex items-center gap-1.5"
+            >
+              <Truck className="w-4 h-4 text-construction-500" />
+              <span>Track Order</span>
+            </Link>
+            <Link
               to="/enquiry"
               onClick={() => setMobileMenuOpen(false)}
               className="p-2.5 rounded-lg bg-construction-50 text-construction-700 font-bold"
             >
               Request Quote
-            </Link>
-            <Link
-              to="/contact"
-              onClick={() => setMobileMenuOpen(false)}
-              className="p-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800"
-            >
-              Contact Us
             </Link>
           </div>
 
@@ -277,11 +277,11 @@ export default function Navbar() {
             {isAuthenticated ? (
               <div className="space-y-2">
                 <Link
-                  to={getDashboardLink()}
+                  to="/owner/dashboard"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block w-full text-center py-2 bg-navy-900 text-white font-semibold rounded-lg text-sm"
                 >
-                  Dashboard ({user.name})
+                  Admin Portal ({user.name})
                 </Link>
                 <button
                   onClick={() => {
@@ -295,22 +295,14 @@ export default function Navbar() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  to="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-center py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-800"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  to="/register"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-center py-2 bg-navy-900 text-white rounded-lg text-sm font-semibold"
-                >
-                  Register
-                </Link>
-              </div>
+              <Link
+                to="/admin/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full text-center py-2.5 bg-navy-950 text-white rounded-lg text-sm font-bold flex items-center justify-center gap-2 shadow"
+              >
+                <ShieldCheck className="w-4 h-4 text-construction-500" />
+                <span>Admin Login</span>
+              </Link>
             )}
           </div>
         </div>

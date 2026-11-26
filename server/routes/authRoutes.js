@@ -1,6 +1,6 @@
-﻿import express from 'express';
+import express from 'express';
 import { body } from 'express-validator';
-import { registerCustomer, loginUser, logoutUser, getMe } from '../controllers/authController.js';
+import { registerCustomer, loginUser, logoutUser, getMe, updateProfile } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
 import { authLimiter } from '../middleware/rateLimiter.js';
 import { validate } from '../middleware/validator.js';
@@ -23,7 +23,7 @@ router.post(
   '/login',
   authLimiter,
   [
-    body('email').isEmail().withMessage('Valid email is required'),
+    body('email').trim().notEmpty().withMessage('Valid email or phone number is required'),
     body('password').notEmpty().withMessage('Password is required'),
     validate
   ],
@@ -32,5 +32,6 @@ router.post(
 
 router.post('/logout', logoutUser);
 router.get('/me', protect, getMe);
+router.put('/profile', protect, updateProfile);
 
 export default router;

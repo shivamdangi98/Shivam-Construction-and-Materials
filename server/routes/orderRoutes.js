@@ -1,11 +1,13 @@
-﻿import express from 'express';
+import express from 'express';
 import { body } from 'express-validator';
 import {
   createOrder,
   getOrders,
   getOrderById,
   updateOrderStatus,
-  getMyOrders
+  getMyOrders,
+  trackOrder,
+  resendDeliverySms
 } from '../controllers/orderController.js';
 import { protect, optionalAuth } from '../middleware/auth.js';
 import { requirePermission } from '../middleware/permissions.js';
@@ -28,9 +30,13 @@ router.post(
   createOrder
 );
 
+// Public Order Tracking by Phone or Order #
+router.get('/track', trackOrder);
+
 router.get('/', protect, requirePermission(PERMISSIONS.ORDERS_MANAGE), getOrders);
 router.get('/my', protect, getMyOrders);
 router.get('/:id', protect, getOrderById);
 router.patch('/:id/status', protect, requirePermission(PERMISSIONS.ORDERS_MANAGE), updateOrderStatus);
+router.post('/:id/resend-sms', protect, requirePermission(PERMISSIONS.ORDERS_MANAGE), resendDeliverySms);
 
 export default router;

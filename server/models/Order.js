@@ -1,4 +1,4 @@
-﻿import mongoose from 'mongoose';
+import mongoose from 'mongoose';
 import { ORDER_STATUSES, PAYMENT_STATUSES } from '../config/constants.js';
 
 const orderItemSchema = new mongoose.Schema({
@@ -28,6 +28,8 @@ const orderSchema = new mongoose.Schema({
     name: { type: String, required: true },
     phone: { type: String, required: true },
     email: { type: String },
+    companyName: { type: String, default: '' },
+    gstNumber: { type: String, default: '' },
     address: { type: String, required: true },
     city: { type: String, default: 'Indore' },
     pinCode: { type: String, required: true }
@@ -63,6 +65,24 @@ const orderSchema = new mongoose.Schema({
     type: Date
   },
   notes: {
+    type: String,
+    default: ''
+  },
+  adminNotes: {
+    type: String,
+    default: ''
+  },
+  contactedAt: {
+    type: Date
+  },
+  deliverySmsSent: {
+    type: Boolean,
+    default: false
+  },
+  deliverySmsSentAt: {
+    type: Date
+  },
+  deliverySmsMessage: {
     type: String,
     default: ''
   }

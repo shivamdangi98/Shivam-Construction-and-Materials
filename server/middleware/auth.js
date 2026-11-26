@@ -1,5 +1,6 @@
-﻿import jwt from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
+import { ROLES } from '../config/constants.js';
 import { sendError } from '../utils/apiResponse.js';
 
 export const protect = async (req, res, next) => {
@@ -24,7 +25,12 @@ export const protect = async (req, res, next) => {
     }
 
     if (!user.isActive) {
-      return sendError(res, 'Your account has been deactivated. Contact owner.', 403);
+      return sendError(res, 'Your account has been deactivated. Contact admin.', 403);
+    }
+
+    // Block unverified customers
+    if (user.role === ROLES.CUSTOMER && !user.isVerified) {
+      return sendError(res, 'Your account is pending verification by the Administrator.', 403);
     }
 
     req.user = user;
@@ -50,7 +56,7 @@ export const optionalAuth = async (req, res, next) => {
         req.user = user;
       }
     } catch {
-      // Ignore invalid token for optional auth
+      // Ignore
     }
   }
   next();

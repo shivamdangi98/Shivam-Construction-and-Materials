@@ -1,4 +1,4 @@
-﻿import dotenv from 'dotenv';
+import dotenv from 'dotenv';
 dotenv.config();
 
 import mongoose from 'mongoose';
@@ -21,12 +21,12 @@ const seedDatabase = async () => {
     logger.info('Seeding Business Settings...');
     await BusinessSettings.deleteMany({});
     await BusinessSettings.create({
-      businessName: 'Shree Ram Construction Materials',
+      businessName: 'SHIVAM Construction Materials',
       tagline: 'Wholesale & Retail Building Supplies in Indore & Malwa Region',
       logo: 'https://images.unsplash.com/photo-1541888946425-d0fbb18f15f7?w=160&auto=format&fit=crop&q=80',
-      phone: '+91 98260 12345',
-      whatsappNumber: '919826012345',
-      email: 'sales@shreeconstructionindore.com',
+      phone: '+91 9630368567',
+      whatsappNumber: '9630368567',
+      email: 'shivamdangi9826@gmail.com',
       address: 'Plot 104, Transport Nagar, Near Nemawar Road Ring Road',
       city: 'Indore',
       state: 'Madhya Pradesh',
@@ -53,37 +53,62 @@ const seedDatabase = async () => {
     logger.info('Seeding Users...');
     await User.deleteMany({});
 
-    // Super Admin / Owner
+    // Administrator Accounts
     await User.create({
-      name: 'Shri Ram Sharma (Proprietor)',
+      name: 'SHIVAM DANGI (Admin & Proprietor)',
+      email: 'shivamdangi9826@gmail.com',
+      phone: '+919630368567',
+      password: '9630368567',
+      role: ROLES.OWNER,
+      permissions: ALL_PERMISSIONS,
+      isActive: true,
+      isVerified: true
+    });
+
+    await User.create({
+      name: 'SHIVAM DANGI (Admin & Proprietor)',
+      email: 'shivamdangi@gmail.com',
+      phone: '9630368567',
+      password: '9630368567',
+      role: ROLES.OWNER,
+      permissions: ALL_PERMISSIONS,
+      isActive: true,
+      isVerified: true
+    });
+
+    await User.create({
+      name: 'SHIVAM DANGI (Admin & Proprietor)',
       email: 'owner@shreeconstruction.com',
       phone: '+919826012345',
       password: 'OwnerSecure#2026',
       role: ROLES.OWNER,
       permissions: ALL_PERMISSIONS,
-      isActive: true
+      isActive: true,
+      isVerified: true
     });
 
-    // Staff Member
+    // Verified Customer (Approved by Admin)
     await User.create({
-      name: 'Ramesh Verma (Dispatch Supervisor)',
-      email: 'staff@shreeconstruction.com',
-      phone: '+919826054321',
-      password: 'StaffSecure#2026',
-      role: ROLES.ADMIN,
-      permissions: ['products:manage', 'inventory:manage', 'enquiries:manage'],
-      isActive: true
-    });
-
-    // Customer
-    await User.create({
-      name: 'Sunil Patidar',
+      name: 'Sunil Patidar (Approved Contractor)',
       email: 'customer@gmail.com',
       phone: '+919893011223',
       password: 'Customer#2026',
       role: ROLES.CUSTOMER,
       permissions: [],
-      isActive: true
+      isActive: true,
+      isVerified: true
+    });
+
+    // Pending Verification Customer (Awaiting Admin Approval)
+    await User.create({
+      name: 'Rajesh Malviya (New Contractor)',
+      email: 'rajesh@example.com',
+      phone: '+919826998877',
+      password: 'Customer#2026',
+      role: ROLES.CUSTOMER,
+      permissions: [],
+      isActive: true,
+      isVerified: false
     });
 
     // 3. Seed Categories

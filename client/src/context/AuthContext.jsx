@@ -1,4 +1,4 @@
-﻿import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
 
 const AuthContext = createContext();
@@ -60,6 +60,15 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const updateProfile = async ({ name, phone }) => {
+    const res = await api.put('/auth/profile', { name, phone });
+    if (res.success && res.data?.user) {
+      setUser(res.data.user);
+      return res.data.user;
+    }
+    throw new Error(res.message || 'Failed to update profile');
+  };
+
   const isOwner = () => user?.role === 'owner';
   const isAdmin = () => user?.role === 'admin' || user?.role === 'owner';
   const hasPermission = (perm) => {
@@ -77,6 +86,7 @@ export const AuthProvider = ({ children }) => {
         login,
         register,
         logout,
+        updateProfile,
         isOwner,
         isAdmin,
         hasPermission,

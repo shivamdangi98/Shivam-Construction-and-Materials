@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { Building2, Phone, Mail, MapPin, MessageSquare } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
@@ -105,8 +105,6 @@ export default function Footer() {
           <Link to="/shipping-policy" className="hover:text-white transition">Shipping & Delivery</Link>
           <span>•</span>
           <Link to="/refund-policy" className="hover:text-white transition">Cancellation & Refund</Link>
-          <span>•</span>
-          <Link to="/admin/login" className="text-slate-600 hover:text-slate-400 transition">Staff Portal</Link>
           <span>•</span>
           <Link to="/owner/login" className="text-slate-600 hover:text-slate-400 transition">Owner Login</Link>
         </div>

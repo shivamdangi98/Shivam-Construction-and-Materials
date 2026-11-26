@@ -1,6 +1,7 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Package, Plus, Edit, Trash2, Search, X, Check, AlertCircle } from 'lucide-react';
 import api from '../../services/api';
+import MaterialImagePicker from '../../components/products/MaterialImagePicker';
 
 export default function ProductManagementPage() {
   const [products, setProducts] = useState([]);
@@ -22,7 +23,7 @@ export default function ProductManagementPage() {
     minimumOrderQuantity: 1,
     stock: 100,
     isFeatured: false,
-    images: ['https://images.unsplash.com/photo-1541888946425-d0fbb18f15f7?w=600&auto=format&fit=crop&q=80']
+    imageUrl: ''
   };
   const [formData, setFormData] = useState(initialForm);
 
@@ -68,7 +69,7 @@ export default function ProductManagementPage() {
       minimumOrderQuantity: p.minimumOrderQuantity || 1,
       stock: p.stock,
       isFeatured: p.isFeatured || false,
-      images: p.images || []
+      imageUrl: p.images?.[0] || ''
     });
     setModalOpen(true);
   };
@@ -76,13 +77,25 @@ export default function ProductManagementPage() {
   const handleSaveProduct = async (e) => {
     e.preventDefault();
     setError(null);
+
+    if (!formData.imageUrl) {
+      setError('Please add a material image using Upload, Camera, or Stock library');
+      return;
+    }
+
     try {
       const payload = {
-        ...formData,
+        name: formData.name,
+        category: formData.category,
+        brand: formData.brand,
+        description: formData.description,
         price: parseFloat(formData.price),
         originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
-        stock: parseInt(formData.stock),
-        minimumOrderQuantity: parseInt(formData.minimumOrderQuantity)
+        unit: formData.unit,
+        minimumOrderQuantity: parseInt(formData.minimumOrderQuantity) || 1,
+        stock: parseInt(formData.stock) || 0,
+        isFeatured: formData.isFeatured,
+        images: [formData.imageUrl]
       };
 
       if (editingProduct) {
@@ -173,7 +186,7 @@ export default function ProductManagementPage() {
                       <img
                         src={p.images?.[0] || 'https://images.unsplash.com/photo-1541888946425-d0fbb18f15f7?w=100&auto=format&fit=crop&q=80'}
                         alt={p.name}
-                        className="w-10 h-10 rounded-lg object-cover bg-slate-100 shrink-0"
+                        className="w-10 h-10 rounded-lg object-cover bg-slate-100 shrink-0 border border-slate-200"
                       />
                       <span>{p.name}</span>
                     </td>
@@ -217,7 +230,7 @@ export default function ProductManagementPage() {
       {/* Add / Edit Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl relative space-y-4">
+          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl relative space-y-4 my-8">
             <button
               onClick={() => setModalOpen(false)}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
@@ -236,7 +249,7 @@ export default function ProductManagementPage() {
               </div>
             )}
 
-            <form onSubmit={handleSaveProduct} className="space-y-3.5 text-xs">
+            <form onSubmit={handleSaveProduct} className="space-y-4 text-xs">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">Product Name *</label>
                 <input
@@ -248,6 +261,12 @@ export default function ProductManagementPage() {
                   className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-construction-500"
                 />
               </div>
+
+              {/* INTEGRATED MULTI-SOURCE IMAGE PICKER (+ OPTION, UPLOAD, CAMERA, STOCK) */}
+              <MaterialImagePicker
+                value={formData.imageUrl}
+                onChange={(url) => setFormData({ ...formData, imageUrl: url })}
+              />
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -349,7 +368,7 @@ export default function ProductManagementPage() {
                 />
               </div>
 
-              <div className="flex items-center gap-2 pt-2">
+              <div className="flex items-center gap-2 pt-1">
                 <input
                   type="checkbox"
                   id="featuredCheck"
@@ -372,7 +391,7 @@ export default function ProductManagementPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-construction-600 text-white rounded-xl font-bold hover:bg-construction-500"
+                  className="px-5 py-2 bg-construction-600 text-white rounded-xl font-bold hover:bg-construction-500 shadow-md"
                 >
                   Save Material
                 </button>

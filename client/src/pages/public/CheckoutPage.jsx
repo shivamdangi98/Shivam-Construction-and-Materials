@@ -1,6 +1,6 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Truck, CheckCircle2, AlertCircle, ShieldCheck } from 'lucide-react';
+import { Truck, CheckCircle2, AlertCircle, ShieldCheck, MessageSquare, Search } from 'lucide-react';
 import api from '../../services/api';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -9,13 +9,15 @@ import { useSettings } from '../../context/SettingsContext';
 export default function CheckoutPage() {
   const { cartItems, subtotal, deliveryCharges, totalAmount, clearCart } = useCart();
   const { user } = useAuth();
-  const { settings } = useSettings();
+  const { settings, openWhatsApp } = useSettings();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     name: user?.name || '',
     phone: user?.phone || '',
     email: user?.email || '',
+    companyName: '',
+    gstNumber: '',
     address: '',
     city: 'Indore',
     pinCode: '452010',
@@ -49,6 +51,8 @@ export default function CheckoutPage() {
           name: formData.name,
           phone: formData.phone,
           email: formData.email,
+          companyName: formData.companyName,
+          gstNumber: formData.gstNumber,
           address: formData.address,
           city: formData.city,
           pinCode: formData.pinCode
@@ -98,16 +102,30 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Our dispatch supervisor will contact you on <strong>{placedOrder.customerDetails?.phone}</strong> within 15 minutes to confirm site delivery timing.
+          <p className="text-xs text-slate-600 max-w-md mx-auto bg-amber-50 p-3 rounded-xl border border-amber-200">
+            Our Admin will analyze your consignment details and call you on <strong>{placedOrder.customerDetails?.phone}</strong> within 15–30 minutes to confirm delivery timing, quantity & final pricing.
           </p>
 
-          <div className="pt-4 flex justify-center gap-3">
+          <div className="pt-4 flex flex-wrap justify-center gap-3">
+            <button
+              onClick={() => openWhatsApp(`Hello Shree Construction, I just placed Order ${placedOrder.orderNumber} for ${placedOrder.customerDetails?.name}. Please confirm dispatch schedule.`)}
+              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-sm"
+            >
+              <MessageSquare className="w-4 h-4" />
+              <span>WhatsApp Admin Now</span>
+            </button>
+            <button
+              onClick={() => navigate('/track-order')}
+              className="px-5 py-2.5 bg-navy-950 hover:bg-construction-600 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-sm"
+            >
+              <Search className="w-4 h-4" />
+              <span>Track Order Live</span>
+            </button>
             <button
               onClick={() => navigate('/')}
-              className="px-6 py-2.5 bg-navy-900 text-white rounded-xl text-xs font-bold"
+              className="px-4 py-2.5 border border-slate-300 text-slate-700 hover:bg-slate-100 rounded-xl text-xs font-bold transition"
             >
-              Return to Storefront
+              Back to Materials
             </button>
           </div>
         </div>
@@ -155,15 +173,27 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              <div className="text-xs">
-                <label className="block font-semibold text-slate-700 mb-1">Email Address (Optional)</label>
-                <input
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="For GST invoice copy"
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-construction-500"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Company / Project Name (Optional)</label>
+                  <input
+                    type="text"
+                    value={formData.companyName}
+                    onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
+                    placeholder="e.g. Sharma Builders & Infra"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-construction-500"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">GST Number (Optional)</label>
+                  <input
+                    type="text"
+                    value={formData.gstNumber}
+                    onChange={(e) => setFormData({ ...formData, gstNumber: e.target.value })}
+                    placeholder="23AAAAA0000A1Z5"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-construction-500 uppercase"
+                  />
+                </div>
               </div>
 
               <div className="text-xs">

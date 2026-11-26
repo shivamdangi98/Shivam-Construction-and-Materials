@@ -1,4 +1,5 @@
-﻿import express from 'express';
+import uploadRoutes from './routes/uploadRoutes.js';
+import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
@@ -11,7 +12,7 @@ import productRoutes from './routes/productRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
 import enquiryRoutes from './routes/enquiryRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
-import staffRoutes from './routes/staffRoutes.js';
+import clientRoutes from './routes/clientRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
 
@@ -80,9 +81,10 @@ app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/enquiries', enquiryRoutes);
 app.use('/api/orders', orderRoutes);
-app.use('/api/staff', staffRoutes);
+app.use('/api/clients', clientRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/upload', uploadRoutes);
 
 // 404 Route Handler
 app.use('*', (req, res) => {

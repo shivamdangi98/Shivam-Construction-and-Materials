@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -15,23 +15,20 @@ import CategoriesPage from './pages/public/CategoriesPage';
 import CartPage from './pages/public/CartPage';
 import CheckoutPage from './pages/public/CheckoutPage';
 import QuickEnquiryPage from './pages/public/QuickEnquiryPage';
+import TrackOrderPage from './pages/public/TrackOrderPage';
 import AboutPage from './pages/public/AboutPage';
 import ContactPage from './pages/public/ContactPage';
 import { PrivacyPolicyPage, TermsPage, ShippingPolicyPage, RefundPolicyPage } from './pages/public/Policies';
 
-import { CustomerLoginPage, CustomerRegisterPage, OwnerLoginPage, StaffLoginPage } from './pages/auth/AuthPages';
-import { CustomerDashboardPage, CustomerOrdersPage } from './pages/customer/CustomerPages';
+import { OwnerLoginPage } from './pages/auth/AuthPages';
 
 import OwnerDashboardPage from './pages/owner/OwnerDashboardPage';
 import ProductManagementPage from './pages/owner/ProductManagementPage';
 import CategoryManagementPage from './pages/owner/CategoryManagementPage';
 import EnquiryManagementPage from './pages/owner/EnquiryManagementPage';
 import OrderManagementPage from './pages/owner/OrderManagementPage';
-import StaffManagementPage from './pages/owner/StaffManagementPage';
 import BusinessSettingsPage from './pages/owner/BusinessSettingsPage';
 import ActivityLogsPage from './pages/owner/ActivityLogsPage';
-
-import StaffDashboardPage from './pages/admin/StaffDashboardPage';
 
 export default function App() {
   return (
@@ -40,7 +37,7 @@ export default function App() {
         <SettingsProvider>
           <CartProvider>
             <Routes>
-              {/* Public Storefront Layout */}
+              {/* Public Storefront Layout (Zero Login Required) */}
               <Route element={<StoreLayout />}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/products" element={<ProductsPage />} />
@@ -48,6 +45,7 @@ export default function App() {
                 <Route path="/categories" element={<CategoriesPage />} />
                 <Route path="/cart" element={<CartPage />} />
                 <Route path="/checkout" element={<CheckoutPage />} />
+                <Route path="/track-order" element={<TrackOrderPage />} />
                 <Route path="/enquiry" element={<QuickEnquiryPage />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/contact" element={<ContactPage />} />
@@ -58,33 +56,23 @@ export default function App() {
                 <Route path="/shipping-policy" element={<ShippingPolicyPage />} />
                 <Route path="/refund-policy" element={<RefundPolicyPage />} />
 
-                {/* Authentication */}
-                <Route path="/login" element={<CustomerLoginPage />} />
-                <Route path="/register" element={<CustomerRegisterPage />} />
-                <Route path="/owner/login" element={<OwnerLoginPage />} />
-                <Route path="/admin/login" element={<StaffLoginPage />} />
-
-                {/* Customer Account Portal */}
-                <Route element={<ProtectedRoute allowedRoles={['customer', 'owner', 'admin']} />}>
-                  <Route path="/customer/dashboard" element={<CustomerDashboardPage />} />
-                  <Route path="/customer/orders" element={<CustomerOrdersPage />} />
-                </Route>
-
-                {/* Staff Dashboard */}
-                <Route element={<ProtectedRoute allowedRoles={['admin', 'owner']} redirectPath="/admin/login" />}>
-                  <Route path="/admin/dashboard" element={<StaffDashboardPage />} />
-                </Route>
+                {/* Admin Authentication */}
+                <Route path="/admin/login" element={<OwnerLoginPage />} />
+                <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
+                <Route path="/login" element={<Navigate to="/admin/login" replace />} />
+                <Route path="/owner/login" element={<Navigate to="/admin/login" replace />} />
+                <Route path="/register" element={<Navigate to="/" replace />} />
               </Route>
 
-              {/* Owner Super-Admin Portal */}
-              <Route element={<ProtectedRoute allowedRoles={['owner']} redirectPath="/owner/login" />}>
+              {/* Administrator Portal */}
+              <Route element={<ProtectedRoute allowedRoles={['owner', 'admin']} redirectPath="/admin/login" />}>
                 <Route element={<OwnerLayout />}>
                   <Route path="/owner/dashboard" element={<OwnerDashboardPage />} />
                   <Route path="/owner/products" element={<ProductManagementPage />} />
                   <Route path="/owner/categories" element={<CategoryManagementPage />} />
                   <Route path="/owner/enquiries" element={<EnquiryManagementPage />} />
                   <Route path="/owner/orders" element={<OrderManagementPage />} />
-                  <Route path="/owner/staff" element={<StaffManagementPage />} />
+                  <Route path="/owner/clients" element={<Navigate to="/owner/orders" replace />} />
                   <Route path="/owner/settings" element={<BusinessSettingsPage />} />
                   <Route path="/owner/logs" element={<ActivityLogsPage />} />
                 </Route>

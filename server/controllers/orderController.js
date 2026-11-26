@@ -1,8 +1,9 @@
-﻿import { Order } from '../models/Order.js';
+import { Order } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { AdminActivity } from '../models/AdminActivity.js';
 import { ROLES } from '../config/constants.js';
 import { sendSuccess, sendError } from '../utils/apiResponse.js';
+import { sendDeliveryConfirmationSMS } from '../services/smsService.js';
 
 export const createOrder = async (req, res, next) => {
   try {
@@ -72,6 +73,8 @@ export const createOrder = async (req, res, next) => {
         name: customerDetails.name,
         phone: customerDetails.phone,
         email: customerDetails.email || '',
+        companyName: customerDetails.companyName || '',
+        gstNumber: customerDetails.gstNumber || '',
         address: customerDetails.address,
         city: customerDetails.city || 'Indore',
         pinCode: customerDetails.pinCode
@@ -84,7 +87,8 @@ export const createOrder = async (req, res, next) => {
       orderStatus: 'Pending',
       deliveryAddress: deliveryAddress || customerDetails.address,
       preferredDeliveryDate: preferredDeliveryDate ? new Date(preferredDeliveryDate) : null,
-      notes: notes || ''
+      notes: notes || '',
+      adminNotes: ''
     });
 
     // Update stock atomically
@@ -102,7 +106,7 @@ export const createOrder = async (req, res, next) => {
 
 export const getOrders = async (req, res, next) => {
   try {
-    const { status, search, page = 1, limit = 20 } = req.query;
+    const { status, search, page = 1, limit = 50 } = req.query;
     const query = {};
 
     if (status && status !== 'All') {
@@ -113,7 +117,8 @@ export const getOrders = async (req, res, next) => {
       query.$or = [
         { orderNumber: { $regex: search, $options: 'i' } },
         { 'customerDetails.name': { $regex: search, $options: 'i' } },
-        { 'customerDetails.phone': { $regex: search, $options: 'i' } }
+        { 'customerDetails.phone': { $regex: search, $options: 'i' } },
+        { 'customerDetails.companyName': { $regex: search, $options: 'i' } }
       ];
     }
 
@@ -143,7 +148,7 @@ export const getOrderById = async (req, res, next) => {
     }
 
     // Role check: Customers can only see their own orders
-    if (req.user.role === ROLES.CUSTOMER) {
+    if (req.user && req.user.role === ROLES.CUSTOMER) {
       const isOwnerOfOrder = order.customer && order.customer.toString() === req.user._id.toString();
       const isPhoneMatch = order.customerDetails.phone === req.user.phone;
       if (!isOwnerOfOrder && !isPhoneMatch) {
@@ -157,13 +162,43 @@ export const getOrderById = async (req, res, next) => {
   }
 };
 
+export const trackOrder = async (req, res, next) => {
+  try {
+    const { query } = req.query;
+    if (!query || !query.trim()) {
+      return sendError(res, 'Please provide an Order Reference Number or 10-digit Phone Number', 400);
+    }
+
+    const cleanQuery = query.trim();
+    const orders = await Order.find({
+      $or: [
+        { orderNumber: { $regex: cleanQuery, $options: 'i' } },
+        { 'customerDetails.phone': cleanQuery }
+      ]
+    })
+    .sort({ createdAt: -1 })
+    .limit(10)
+    .select('orderNumber customerDetails.name customerDetails.phone deliveryAddress products subtotal deliveryCharges totalAmount orderStatus paymentStatus createdAt preferredDeliveryDate');
+
+    return sendSuccess(res, 'Tracked orders retrieved successfully', orders);
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const updateOrderStatus = async (req, res, next) => {
   try {
-    const { orderStatus, paymentStatus, notes } = req.body;
+    const { orderStatus, paymentStatus, notes, adminNotes } = req.body;
     const update = {};
-    if (orderStatus) update.orderStatus = orderStatus;
+    if (orderStatus) {
+      update.orderStatus = orderStatus;
+      if (orderStatus === 'Customer Contacted') {
+        update.contactedAt = new Date();
+      }
+    }
     if (paymentStatus) update.paymentStatus = paymentStatus;
-    if (notes) update.notes = notes;
+    if (notes !== undefined) update.notes = notes;
+    if (adminNotes !== undefined) update.adminNotes = adminNotes;
 
     const order = await Order.findByIdAndUpdate(req.params.id, update, {
       new: true,
@@ -174,16 +209,59 @@ export const updateOrderStatus = async (req, res, next) => {
       return sendError(res, 'Order not found', 404);
     }
 
+    // Automatically trigger Delivery Confirmation SMS when marked Delivered
+    if (orderStatus === 'Delivered') {
+      const smsResult = await sendDeliveryConfirmationSMS(order);
+      if (smsResult.success) {
+        order.deliverySmsSent = true;
+        order.deliverySmsSentAt = smsResult.sentAt;
+        order.deliverySmsMessage = smsResult.message;
+        await order.save();
+      }
+    }
+
     await AdminActivity.create({
       performedBy: req.user._id,
       performerName: req.user.name,
       action: 'UPDATE_ORDER_STATUS',
       targetType: 'Order',
       targetId: order._id.toString(),
-      metadata: { orderNumber: order.orderNumber, status: orderStatus, paymentStatus }
+      metadata: { 
+        orderNumber: order.orderNumber, 
+        status: orderStatus, 
+        adminNotes, 
+        deliverySmsSent: order.deliverySmsSent 
+      }
     });
 
     return sendSuccess(res, 'Order updated successfully', order);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const resendDeliverySms = async (req, res, next) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) {
+      return sendError(res, 'Order not found', 404);
+    }
+
+    const smsResult = await sendDeliveryConfirmationSMS(order);
+    if (!smsResult.success) {
+      return sendError(res, smsResult.error || 'Failed to dispatch delivery SMS', 500);
+    }
+
+    order.deliverySmsSent = true;
+    order.deliverySmsSentAt = smsResult.sentAt;
+    order.deliverySmsMessage = smsResult.message;
+    await order.save();
+
+    return sendSuccess(res, 'Delivery confirmation SMS resent successfully', {
+      phone: smsResult.phone,
+      message: smsResult.message,
+      sentAt: smsResult.sentAt
+    });
   } catch (error) {
     next(error);
   }

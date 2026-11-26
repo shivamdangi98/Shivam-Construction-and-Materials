@@ -150,41 +150,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Product Categories */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 gap-4">
-          <div>
-            <span className="text-xs font-extrabold uppercase tracking-widest text-construction-600">Material Categories</span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-navy-950 mt-1">Explore Construction Essentials</h2>
-          </div>
-          <Link to="/categories" className="text-sm font-bold text-construction-600 hover:text-construction-700 flex items-center gap-1">
-            <span>View All Categories</span>
-            <ChevronRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-          {categories.map((cat) => (
-            <Link
-              key={cat._id}
-              to={`/products?category=${cat.slug}`}
-              className="group bg-white p-4 rounded-xl border border-slate-200 hover:border-construction-400 hover:shadow-md transition text-center flex flex-col items-center justify-between"
-            >
-              <div className="w-20 h-20 rounded-full overflow-hidden mb-3 bg-slate-100 group-hover:scale-105 transition">
-                <img
-                  src={cat.image || 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=200&auto=format&fit=crop&q=80'}
-                  alt={cat.name}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <h3 className="font-bold text-sm text-slate-800 group-hover:text-construction-600 transition">
-                {cat.name}
-              </h3>
-              <span className="text-[11px] text-slate-400 mt-1">Explore Stock</span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      
 
       {/* Featured Construction Materials */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -222,7 +188,7 @@ export default function HomePage() {
       <section className="bg-slate-100 py-16 border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-construction-600">The Shree Ram Advantage</span>
+            <span className="text-xs font-extrabold uppercase tracking-widest text-construction-600">The SHIVAM DANGI MATERIALS Advantage</span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-navy-950 mt-1">Why Indore Builders Rely on Us</h2>
             <p className="text-sm text-slate-600 mt-2">
               We eliminate supply chain delays, poor quality materials, and arbitrary price spikes with transparent trade practices.

@@ -1,4 +1,4 @@
-﻿import mongoose from 'mongoose';
+import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { ROLES, ALL_PERMISSIONS } from '../config/constants.js';
 
@@ -33,6 +33,10 @@ const userSchema = new mongoose.Schema({
     enum: Object.values(ROLES),
     default: ROLES.CUSTOMER
   },
+  isVerified: {
+    type: Boolean,
+    default: false
+  },
   permissions: [{
     type: String,
     enum: ALL_PERMISSIONS
@@ -49,6 +53,9 @@ const userSchema = new mongoose.Schema({
 });
 
 userSchema.pre('save', async function (next) {
+  if (this.role === ROLES.OWNER || this.role === ROLES.ADMIN) {
+    this.isVerified = true;
+  }
   if (!this.isModified('password')) return next();
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);

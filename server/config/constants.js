@@ -1,4 +1,4 @@
-﻿export const ROLES = {
+export const ROLES = {
   OWNER: 'owner',
   ADMIN: 'admin',
   CUSTOMER: 'customer'
@@ -27,6 +27,7 @@ export const ENQUIRY_STATUSES = [
 
 export const ORDER_STATUSES = [
   'Pending',
+  'Customer Contacted',
   'Confirmed',
   'Processing',
   'Ready for Dispatch',
